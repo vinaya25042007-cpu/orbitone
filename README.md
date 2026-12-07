@@ -4,6 +4,9 @@
 
 Built for **Minimalist Hack – 100KB Jam** (Track 1: *Entire project under 100 KB*).
 
+**Live Demo:** https://vinaya25042007-cpu.github.io/orbitone/  
+**Repository:** https://github.com/vinaya25042007-cpu/orbitone
+
 ---
 
 ## Overview
