@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORBITONE — Gravitational Euclidean Synth Studio</title>
+  <meta name="description" content="Zero-dependency, sub-100KB gravitational polyrhythm synthesizer & visual audio studio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070a12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23a78bfa' stroke-width='2.5' stroke-opacity='0.7'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%2338bdf8'/%3E%3Ccircle cx='54' cy='32' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="9.5" fill="none" stroke="#a78bfa" stroke-opacity="0.75" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="4" fill="#38bdf8"/>
+          <circle cx="33" cy="18" r="2.6" fill="#f59e0b"/>
+        </svg>
+        <div class="brand-text">
+          <h1>ORBITONE</h1>
+          <span class="badge" id="sizeBadge" title="Total application footprint">57.5 KB · OFFLINE</span>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="playBtn" class="btn btn-primary" type="button" aria-label="Play or pause">
+          <span class="play-dot" aria-hidden="true"></span>
+          <span id="playLabel">Play</span>
+        </button>
+
+        <label class="control-pill" title="Tempo (BPM)">
+          <span class="pill-label">BPM</span>
+          <input id="bpmInput" type="range" min="55" max="180" value="108" aria-label="Tempo BPM">
+          <span id="bpmVal" class="mono-val">108</span>
+        </label>
+
+        <label class="control-pill">
+          <span class="pill-label">Scale</span>
+          <select id="scaleSelect" aria-label="Musical scale"></select>
+        </label>
+
+        <label class="control-pill">
+          <span class="pill-label">Preset</span>
+          <select id="presetSelect" aria-label="Preset composition"></select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="addOrbitBtn" class="btn" type="button" title="Add orbital ring (N)">+ Orbit</button>
+        <button id="randBtn" class="btn" type="button" title="Randomize cosmos (R)">Shuffle</button>
+        <button id="exportBtn" class="btn" type="button" title="Render 4-bar WAV offline">Export WAV</button>
+        <button id="shareBtn" class="btn" type="button" title="Copy shareable URL">Share</button>
+        <button id="helpBtn" class="btn btn-icon" type="button" aria-label="Shortcuts and info" title="Info & Shortcuts">?</button>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="stage-wrap" aria-label="Interactive orbital synthesizer">
+        <canvas id="stage"></canvas>
+
+        <div class="hud-top">
+          <div class="hud-chip" id="audioStatus">Click Play or Space to ignite audio</div>
+          <div class="hud-chip mono-val" id="pulseReadout">00 / 00</div>
+        </div>
+
+        <div class="hud-bottom">
+          <span class="hint">Click ring to select · Click node to toggle beat · Click core to Play/Pause</span>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Orbit & Synth Inspector">
+        <div class="inspector-head">
+          <h2>Orbit Rings</h2>
+          <span class="orbit-count mono-val" id="orbitCount">0 / 6</span>
+        </div>
+
+        <div class="orbit-tabs" id="orbitTabs" role="tablist" aria-label="Select orbital track"></div>
+
+        <div class="panel-card" id="inspectorBody">
+          <div class="track-banner">
+            <div class="track-identity">
+              <span class="swatch" id="trackSwatch"></span>
+              <strong id="trackTitle">Orbit 1</strong>
+            </div>
+            <div class="track-quick">
+              <button id="muteBtn" class="btn btn-sm" type="button">Mute</button>
+              <button id="deleteBtn" class="btn btn-sm btn-danger" type="button">Remove</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Synth Voice</span>
+              <select id="voiceSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Speed Ratio</span>
+              <select id="speedSelect">
+                <option value="0.5">0.5x (Slow)</option>
+                <option value="1">1x (Base)</option>
+                <option value="1.5">1.5x (Dotted)</option>
+                <option value="2">2x (Double)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="stepsInput">Steps <span class="sub">(Orbit Nodes)</span></label>
+              <span class="mono-val" id="stepsVal">16</span>
+            </div>
+            <input id="stepsInput" type="range" min="3" max="16" value="16">
+          </div>
+
+          <div class="slider-row-group slider-group">
+            <div class="slider-row">
+              <label for="pulsesInput">Euclidean Pulses <span class="sub">(Active Beats)</span></label>
+              <span class="mono-val" id="pulsesVal">5</span>
+            </div>
+            <input id="pulsesInput" type="range" min="1" max="16" value="5">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="rotateInput">Phase Rotation</label>
+              <span class="mono-val" id="rotateVal">0</span>
+            </div>
+            <input id="rotateInput" type="range" min="0" max="15" value="0">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="noteInput">Scale Degree <span class="sub" id="noteName">(C4)</span></label>
+              <span class="mono-val" id="noteVal">0</span>
+            </div>
+            <input id="noteInput" type="range" min="0" max="14" value="0">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="volInput">Gain</label>
+              <span class="mono-val" id="volVal">80%</span>
+            </div>
+            <input id="volInput" type="range" min="0" max="100" value="80">
+          </div>
+
+          <div class="pattern-strip" aria-label="Step pattern preview">
+            <div class="pattern-header">
+              <span>Rhythm Pattern</span>
+              <span class="mono-val" id="euclidNotation">E(5, 16)</span>
+            </div>
+            <div class="step-dots" id="stepDots"></div>
+          </div>
+        </div>
+
+        <footer class="inspector-foot">
+          <span>Zero external libraries · Pure Web Audio + Canvas</span>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle">ORBITONE · Studio Guide</h2>
+        <button id="closeHelpBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>ORBITONE</strong> turns Bjorklund's Euclidean rhythm algorithm and orbital geometry into a real-time
+          polyphonic synthesizer. No audio samples, no fonts, no frameworks — 100% procedural Web Audio &amp; Canvas.
+        </p>
+        <div class="shortcut-list">
+          <div><kbd>Space</kbd><span>Play / Pause transport</span></div>
+          <div><kbd>N</kbd><span>Add new orbital ring (up to 6)</span></div>
+          <div><kbd>R</kbd><span>Shuffle harmonic cosmos</span></div>
+          <div><kbd>M</kbd><span>Mute / unmute selected ring</span></div>
+          <div><kbd>1</kbd>–<kbd>6</kbd><span>Select orbit ring</span></div>
+          <div><kbd>Click Ring / Node</kbd><span>Select orbit or toggle individual step</span></div>
+        </div>
+        <p class="modal-note">
+          <strong>Offline WAV Export:</strong> Renders a 4-bar loop directly in your browser via
+          <code>OfflineAudioContext</code> and downloads a crisp 16-bit PCM <code>.wav</code> file.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
